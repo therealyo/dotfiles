@@ -28,6 +28,8 @@ return {
 				["<C-k>"] = false,
 				["<C-j>"] = false,
 				["<M-h>"] = "actions.select_split",
+				-- built-in action; "+y" picks the system clipboard register
+				["gy"] = { "actions.yank_entry", desc = "Yank absolute path of entry" },
 				["gd"] = {
 					desc = "Toggle file detail view",
 					callback = function()

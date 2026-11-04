@@ -90,6 +90,13 @@ return {
 			gopls = {
 				cmd = { "gopls" },
 				filetypes = { "go", "gomod" },
+				-- Neovim disables file watching on Linux by default, so gopls does not see files
+				-- that are deleted or created outside the editor (git checkout, rm, a terminal).
+				capabilities = {
+					workspace = {
+						didChangeWatchedFiles = { dynamicRegistration = true },
+					},
+				},
 				settings = {
 					gopls = {
 						gofumpt = true,

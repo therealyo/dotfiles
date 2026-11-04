@@ -24,6 +24,23 @@ vim.keymap.set("x", "<leader>p", [["_dP]])
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
 
+-- Copy absolute path of current buffer (in oil: the entry under the cursor)
+vim.keymap.set("n", "<leader>cp", function()
+	local path
+	if vim.bo.filetype == "oil" then
+		local oil = require("oil")
+		local entry, dir = oil.get_cursor_entry(), oil.get_current_dir()
+		path = entry and dir and (dir .. entry.name) or dir
+	else
+		path = vim.fn.expand("%:p")
+	end
+	if not path or path == "" then
+		return vim.notify("No path to copy", vim.log.levels.WARN)
+	end
+	vim.fn.setreg("+", path)
+	vim.notify("Copied: " .. path)
+end, { desc = "[C]opy absolute [P]ath" })
+
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 
 vim.keymap.set("n", "Q", "<nop>")
