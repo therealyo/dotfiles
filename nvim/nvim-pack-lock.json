@@ -57,7 +57,7 @@
       "src": "https://github.com/nvimdev/dashboard-nvim"
     },
     "diffs.nvim": {
-      "rev": "8ec45f4e1dd36567cf27d90e8fa6bc53128c54e6",
+      "rev": "e313128621848cb6a244beb687272c1d542fb580",
       "src": "https://forge.barrettruth.com/barrettruth/diffs.nvim"
     },
     "diffview.nvim": {
@@ -196,6 +196,10 @@
     "nvim-dap-ui": {
       "rev": "cc9dd33aade7f20bae414d0cba163bc60d4d4b43",
       "src": "https://github.com/rcarriga/nvim-dap-ui"
+    },
+    "nvim-dap-unity": {
+      "rev": "f76a37259803718a55ae95f91f6c21226827c724",
+      "src": "https://github.com/ownself/nvim-dap-unity"
     },
     "nvim-dap-virtual-text": {
       "rev": "fbdb48c2ed45f4a8293d0d483f7730d24467ccb6",
