@@ -22,6 +22,7 @@ return {
 		local detail = false
 		require("oil").setup({
 			columns = { "icon" },
+			lsp_file_methods = { enabled = true, autosave_changes = "unmodified" },
 			keymaps = {
 				["<C-h>"] = false,
 				["<C-l>"] = false,

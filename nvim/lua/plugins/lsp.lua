@@ -138,13 +138,29 @@ return {
 
 			csharp_ls = {},
 			dockerls = {},
-			erlangls = {},
+			-- nvim-lspconfig ships no lsp/erlangls.lua any more, so without an explicit
+			-- cmd the config is invalid and logs an error on every buffer.
+			erlangls = {
+				cmd = { "erlang_ls" },
+				filetypes = { "erlang" },
+				root_markers = { "rebar.config", "erlang.mk", ".git" },
+			},
 			ruby_lsp = { enabled = true },
 			ts_ls = {},
 			eslint = {},
 			phpactor = {},
 			svelte = {},
 			golangci_lint_ls = {
+				-- golangci-lint-langserver v0.0.12 panics ("send on closed channel") when a
+				-- save arrives after shutdown, and stays dead. Bring it back after a crash.
+				on_exit = function(code)
+					if code ~= 0 then
+						vim.schedule(function()
+							vim.lsp.enable("golangci_lint_ls", false)
+							vim.lsp.enable("golangci_lint_ls")
+						end)
+					end
+				end,
 				init_options = {
 					command = {
 						"golangci-lint",

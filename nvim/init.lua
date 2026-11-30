@@ -16,4 +16,4 @@ require("config.pack")
 -- Colorscheme
 require("config.colorscheme")
 
-vim.lsp.log.set_level("debug")
+vim.lsp.log.set_level("warn")
