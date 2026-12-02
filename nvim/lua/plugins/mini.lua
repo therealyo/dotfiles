@@ -17,7 +17,10 @@ return {
 		-- - sd'   - [S]urround [D]elete [']quotes
 		-- - sr)'  - [S]urround [R]eplace [)] [']
 		require("mini.surround").setup()
-		require("mini.icons").setup() -- used by the completion menu
+		-- Icons for the completion menu. setup() creates their highlight groups;
+		-- the global is removed so that Oil keeps using nvim-web-devicons.
+		require("mini.icons").setup()
+		_G.MiniIcons = nil
 		local zoom = function()
 			require("mini.misc").zoom()
 			if vim.api.nvim_win_get_config(0).relative == "" then

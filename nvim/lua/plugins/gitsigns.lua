@@ -19,21 +19,32 @@ return {
 				changedelete = { text = " ▎" },
 			},
 			on_attach = function(bufnr)
-				-- Define GitSigns keybindings with descriptions
-				local map = function(mode, lhs, rhs, desc)
-					vim.api.nvim_buf_set_keymap(bufnr, mode, lhs, rhs, { noremap = true, silent = true, desc = desc })
+				local gitsigns = require("gitsigns")
+				local map = function(lhs, rhs, desc)
+					vim.keymap.set("n", lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
 				end
 
-				-- Keybindings for GitSigns
-				map("n", "]c", "&diff ? ']c' : '<cmd>Gitsigns next_hunk<CR>'", "Next Hunk")
-				map("n", "[c", "&diff ? '[c' : '<cmd>Gitsigns prev_hunk<CR>'", "Previous Hunk")
-				map("n", "<leader>hs", "<cmd>Gitsigns stage_hunk<CR>", "Stage Hunk")
-				map("n", "<leader>hr", "<cmd>Gitsigns reset_hunk<CR>", "Reset Hunk")
-				map("n", "<leader>hS", "<cmd>Gitsigns stage_buffer<CR>", "Stage Buffer")
-				map("n", "<leader>hu", "<cmd>Gitsigns undo_stage_hunk<CR>", "Undo Stage Hunk")
-				map("n", "<leader>hR", "<cmd>Gitsigns reset_buffer<CR>", "Reset Buffer")
-				map("n", "<leader>hp", "<cmd>Gitsigns preview_hunk<CR>", "Preview Hunk")
-				map("n", "<leader>hb", "<cmd>Gitsigns blame_line<CR>", "Blame Line")
+				-- In a diff, ]c and [c keep their built-in meaning.
+				local function nav(key, direction)
+					return function()
+						if vim.wo.diff then
+							vim.cmd.normal({ vim.v.count1 .. key, bang = true })
+						else
+							gitsigns.nav_hunk(direction, { count = vim.v.count1 })
+						end
+					end
+				end
+
+				map("]c", nav("]c", "next"), "Next Hunk")
+				map("[c", nav("[c", "prev"), "Previous Hunk")
+				-- On an already staged hunk, stage_hunk unstages it.
+				map("<leader>hs", gitsigns.stage_hunk, "Stage/Unstage Hunk")
+				map("<leader>hu", gitsigns.stage_hunk, "Unstage Hunk (on a staged sign)")
+				map("<leader>hr", gitsigns.reset_hunk, "Reset Hunk")
+				map("<leader>hS", gitsigns.stage_buffer, "Stage Buffer")
+				map("<leader>hR", gitsigns.reset_buffer, "Reset Buffer")
+				map("<leader>hp", gitsigns.preview_hunk, "Preview Hunk")
+				map("<leader>hb", gitsigns.blame_line, "Blame Line")
 
 				-- Highlight Definitions (remove deprecation warnings)
 				vim.api.nvim_set_hl(0, "GitSignsAdd", { link = "Added" })

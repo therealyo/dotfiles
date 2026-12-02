@@ -42,14 +42,25 @@ return {
 
 		require("nvim-dap-virtual-text").setup({})
 
-		local elixir_ls_debugger = vim.fn.exepath("elixir-ls-debugger")
-		if elixir_ls_debugger ~= "" then
+		-- Installed by Mason, whose bin directory is not on PATH yet at this point.
+		local elixir_ls_debugger = vim.fn.stdpath("data") .. "/mason/bin/elixir-ls-debugger"
+		if vim.fn.executable(elixir_ls_debugger) == 1 then
 			dap.adapters.mix_task = {
 				type = "executable",
 				command = elixir_ls_debugger,
 			}
 
 			dap.configurations.elixir = {
+				{
+					type = "mix_task",
+					name = "mix test",
+					task = "test",
+					taskArgs = { "--trace" },
+					request = "launch",
+					projectDir = "${workspaceFolder}",
+					startApps = true,
+					requireFiles = { "test/**/test_helper.exs", "test/**/*_test.exs" },
+				},
 				{
 					type = "mix_task",
 					name = "phoenix server",

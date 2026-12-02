@@ -240,6 +240,8 @@ return {
 		require("mason").setup()
 
 		local ensure_installed = vim.tbl_keys(servers or {})
+		-- Debuggers and test runners, see plugins/debugger.lua and neotest.lua.
+		vim.list_extend(ensure_installed, { "delve", "elixir-ls", "gotestsum" })
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
 		for server_name, server in pairs(servers) do

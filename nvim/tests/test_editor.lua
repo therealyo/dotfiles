@@ -114,4 +114,27 @@ T["language server progress reaches the statusline"] = function()
 	end)
 end
 
+T["oil shows nvim-web-devicons icons"] = function()
+	H.child:write("probe.lua", { "return 1" })
+	H.child:cmd("Oil " .. H.child.dir)
+	local icon = H.child:lua([[return (require("nvim-web-devicons").get_icon("probe.lua"))]])
+	H.child:wait("the devicons Lua icon in the listing", function()
+		for _, mark in
+			ipairs(H.child:lua([[
+			local text = {}
+			for _, m in ipairs(vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })) do
+				for _, chunk in ipairs(m[4].virt_text or {}) do table.insert(text, chunk[1]) end
+			end
+			vim.list_extend(text, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+			return text
+		]]))
+		do
+			if mark:find(icon, 1, true) then
+				return true
+			end
+		end
+		return false
+	end)
+end
+
 return T

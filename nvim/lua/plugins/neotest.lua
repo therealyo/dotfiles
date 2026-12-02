@@ -5,6 +5,8 @@ return {
 
 	-- Adapters
 	"nvim-neotest/neotest-plenary",
+	"fredrikaverpil/neotest-golang",
+	"leoluz/nvim-dap-go", -- used to debug Go tests
 	"olimorris/neotest-rspec",
 	"olimorris/neotest-phpunit",
 	"jfpedroza/neotest-elixir",
@@ -15,6 +17,7 @@ return {
 			adapters = {
 				require("neotest-plenary"),
 				require("neotest-elixir"),
+				require("neotest-golang")({ runner = "gotestsum" }),
 
 				require("neotest-rspec"),
 				require("neotest-phpunit"),
@@ -72,6 +75,10 @@ return {
 		map("<LocalLeader>tn", function()
 			require("neotest").run.run()
 		end, "Test nearest")
+
+		map("<LocalLeader>td", function()
+			require("neotest").run.run({ strategy = "dap" })
+		end, "Debug nearest test")
 
 		map("<LocalLeader>tf", function()
 			require("neotest").run.run(vim.fn.expand("%"))
