@@ -5,10 +5,6 @@ return {
 	-- Snippet engine and its nvim-cmp source. LuaSnip needs a build step for
 	-- regex support in snippets, see the `PackChanged` hooks in config/pack.lua.
 	"L3MON4D3/LuaSnip",
-	-- `friendly-snippets` contains a variety of premade snippets.
-	--    See the README about individual language/framework/plugin snippets:
-	--    https://github.com/rafamadriz/friendly-snippets
-	"rafamadriz/friendly-snippets",
 	"saadparwaiz1/cmp_luasnip",
 
 	-- Adds other completion capabilities.

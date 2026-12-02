@@ -184,3 +184,5 @@ source <(kubectl completion zsh)
 source <(gh completion -s zsh)
 # Unity CLI
 . "/Users/daniilpshenik/.unity/env"
+
+source <(rex completion zsh)

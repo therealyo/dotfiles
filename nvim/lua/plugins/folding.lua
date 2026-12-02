@@ -37,3 +37,4 @@ return {
 		require("fold-preview").setup()
 	end,
 }
+
