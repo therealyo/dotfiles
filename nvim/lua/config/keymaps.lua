@@ -7,12 +7,19 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 
+-- Multiple cursors, see `:help multicursor`
+vim.keymap.set("n", "<C-j>", "1Qj", { desc = "Add cursor, move down" })
+vim.keymap.set("n", "<C-k>", "1Qk", { desc = "Add cursor, move up" })
+vim.keymap.set(
+	"n",
+	"<C-n>",
+	[[:let @/='\<'.expand('<cword>').'\>'<Bar>call search(@/,'bc',line('.'))<CR>1Qn]],
+	{ silent = true, desc = "Add cursor, go to next match of word" }
+)
+
 -- Keep screen centered on cursor on moves
 vim.keymap.set("n", "J", "mzJ`z")
-vim.keymap.set("n", "<C-d>", "<C-d>zz")
-vim.keymap.set("n", "<C-u>", "<C-u>zz")
 vim.keymap.set("n", "n", "nzzzv")
-vim.keymap.set("n", "N", "Nzzzv")
 vim.keymap.set("n", "N", "Nzzzv")
 
 vim.keymap.set("n", "<leader>zig", "<cmd>LspRestart<cr>")
@@ -42,9 +49,6 @@ vim.keymap.set("n", "<leader>cp", function()
 end, { desc = "[C]opy absolute [P]ath" })
 
 vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
-
-vim.keymap.set("n", "Q", "<nop>")
-vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
 
 -- NOTE: this are in trouble.nvim
 -- vim.keymap.set("n", "<A-k>", "<cmd>cnext<CR>zz")

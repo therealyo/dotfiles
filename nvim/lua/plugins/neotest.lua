@@ -6,7 +6,6 @@ return {
 
 	-- Adapters
 	"nvim-neotest/neotest-plenary",
-	"nvim-neotest/neotest-python",
 	"olimorris/neotest-rspec",
 	"olimorris/neotest-phpunit",
 	"jfpedroza/neotest-elixir",
@@ -16,9 +15,6 @@ return {
 		require("neotest").setup({
 			adapters = {
 				require("neotest-plenary"),
-				require("neotest-python")({
-					dap = { justMyCode = false },
-				}),
 				require("neotest-elixir"),
 
 				require("neotest-rspec"),
@@ -36,7 +32,7 @@ return {
 			diagnostic = {
 				enabled = false,
 			},
-			log_level = vim.log.levels.TRACE,
+			log_level = vim.log.levels.WARN,
 			icons = {
 				expanded = "",
 				child_prefix = "",

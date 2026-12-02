@@ -44,11 +44,6 @@ local builds = {
 			require("nvim-dap-unity").install()
 		end)
 	end,
-	["molten-nvim"] = function()
-		vim.schedule(function()
-			vim.cmd("UpdateRemotePlugins")
-		end)
-	end,
 }
 
 vim.api.nvim_create_autocmd("PackChanged", {

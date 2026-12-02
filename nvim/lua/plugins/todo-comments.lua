@@ -13,8 +13,8 @@ return {
 			require("todo-comments").jump_prev()
 		end, { desc = "Previous todo comment" })
 
-		vim.keymap.set("n", "xt", "<cmd>TodoTrouble<CR>", { desc = "QuickFi[x] [T]ODO" })
+		vim.keymap.set("n", "<leader>xt", "<cmd>TodoTrouble<CR>", { desc = "QuickFi[x] [T]ODO" })
 
-		vim.keymap.set("n", "st", "<cmd>TodoTelescope<CR>", { desc = "[S]earch [T]ODO" })
+		vim.keymap.set("n", "<leader>st", "<cmd>TodoTelescope<CR>", { desc = "[S]earch [T]ODO" })
 	end,
 }

@@ -1,21 +1,4 @@
-local function find_project_root()
-	---@type string
-	local current_dir = vim.uv.cwd()
-	local marker_files = { ".git" }
-
-	-- Check each parent directory for the existence of a marker file or directory
-	while current_dir ~= "/" do
-		for _, marker in ipairs(marker_files) do
-			local marker_path = current_dir .. "/" .. marker
-			if vim.fn.isdirectory(marker_path) == 1 or vim.fn.filereadable(marker_path) == 1 then
-				return current_dir
-			end
-		end
-		current_dir = vim.fn.resolve(current_dir .. "/..")
-	end
-	-- If no marker file or directory is found, return the original directory
-	return vim.uv.cwd()
-end
+local find_project_root = require("config.root")
 
 local function custom_find_files()
 	local ff = require("telescope.builtin").find_files

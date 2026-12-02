@@ -1,21 +1,4 @@
-local function find_project_root()
-	---@type string
-	local current_dir = vim.uv.cwd()
-	local marker_files = { ".git" }
-
-	-- Check each parent directory for the existence of a marker file or directory
-	while current_dir ~= "/" do
-		for _, marker in ipairs(marker_files) do
-			local marker_path = current_dir .. "/" .. marker
-			if vim.fn.isdirectory(marker_path) == 1 or vim.fn.filereadable(marker_path) == 1 then
-				return current_dir
-			end
-		end
-		current_dir = vim.fn.resolve(current_dir .. "/..")
-	end
-	-- If no marker file or directory is found, return the original directory
-	return vim.uv.cwd()
-end
+local find_project_root = require("config.root")
 
 return {
 	{ src = "ThePrimeagen/harpoon", version = "harpoon2" },
@@ -26,10 +9,7 @@ return {
 
 		harpoon:setup({
 			cwd = {
-				get_root_dir = function()
-					print(find_project_root())
-					return find_project_root()
-				end,
+				get_root_dir = find_project_root,
 			},
 		})
 		vim.keymap.set("n", "<leader>a", function()

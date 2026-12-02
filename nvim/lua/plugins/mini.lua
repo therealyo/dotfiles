@@ -37,7 +37,6 @@ return {
 			options = {
 				-- Function to compute custom 'commentstring' (optional)
 				custom_commentstring = function()
-					print("calculate commentstring", require("ts_context_commentstring").calculate_commentstring())
 					return require("ts_context_commentstring").calculate_commentstring() or vim.bo.commentstring
 				end,
 

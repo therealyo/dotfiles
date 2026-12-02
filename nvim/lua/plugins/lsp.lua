@@ -10,11 +10,21 @@ return {
 	-- Useful status updates for LSP.
 	"j-hui/fidget.nvim",
 
+	-- Teaches lua_ls about the Neovim API and plugin modules
+	"folke/lazydev.nvim",
+
 	-- Allows extra capabilities provided by nvim-cmp
 	"hrsh7th/cmp-nvim-lsp",
 
 	config = function()
 		require("fidget").setup({})
+
+		require("lazydev").setup({
+			library = {
+				-- Load luv types when `vim.uv` is used
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+			},
+		})
 
 		vim.diagnostic.config({
 			virtual_text = true,
@@ -49,7 +59,7 @@ return {
 					client.server_capabilities.semanticTokensProvider = nil
 				end
 
-				if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+				if client and client:supports_method("textDocument/documentHighlight", event.buf) then
 					local highlight_augroup = vim.api.nvim_create_augroup("kickstart-lsp-highlight", { clear = false })
 					vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 						buffer = event.buf,
@@ -71,7 +81,7 @@ return {
 				end
 
 				-- Inlay Hints toggle if supported
-				if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+				if client and client:supports_method("textDocument/inlayHint", event.buf) then
 					map("<leader>th", function()
 						vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
 					end, "[T]oggle Inlay [H]ints")
@@ -197,6 +207,8 @@ return {
 			lua_ls = {
 				settings = {
 					Lua = {
+						runtime = { version = "LuaJIT" },
+						workspace = { checkThirdParty = false },
 						completion = {
 							callSnippet = "Replace",
 						},

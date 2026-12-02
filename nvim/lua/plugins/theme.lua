@@ -14,7 +14,6 @@ return {
 	-- "deparr/tairiki.nvim",
 	-- "nyoom-engineering/oxocarbon.nvim",
 	-- "typicode/bg.nvim",
-	"alligator/accent.vim",
 	-- "danilo-augusto/vim-afterglow",
 
 	-- config = function()
