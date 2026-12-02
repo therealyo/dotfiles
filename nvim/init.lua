@@ -13,6 +13,14 @@ require("config.options")
 -- Plugins
 require("config.pack")
 
+-- Native features. Formatting loads after the autocommands, so that on save
+-- Go imports are organized first.
+require("config.completion")
+require("config.format")
+require("config.folding")
+require("config.progress")
+require("config.gitdiff")
+
 -- Colorscheme
 require("config.colorscheme")
 

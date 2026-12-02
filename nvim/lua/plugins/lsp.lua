@@ -7,18 +7,10 @@ return {
 	"williamboman/mason-lspconfig.nvim",
 	"WhoIsSethDaniel/mason-tool-installer.nvim",
 
-	-- Useful status updates for LSP.
-	"j-hui/fidget.nvim",
-
 	-- Teaches lua_ls about the Neovim API and plugin modules
 	"folke/lazydev.nvim",
 
-	-- Allows extra capabilities provided by nvim-cmp
-	"hrsh7th/cmp-nvim-lsp",
-
 	config = function()
-		require("fidget").setup({})
-
 		require("lazydev").setup({
 			library = {
 				-- Load luv types when `vim.uv` is used
@@ -89,11 +81,6 @@ return {
 			end,
 		})
 
-		-- LSP capabilities for autocompletion
-		local capabilities = vim.lsp.protocol.make_client_capabilities()
-		capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
-		capabilities.textDocument.completion.completionItem.snippetSupport = true
-
 		-- LSP server configurations
 		local servers = {
 			yamlls = {},
@@ -148,13 +135,8 @@ return {
 
 			csharp_ls = {},
 			dockerls = {},
-			-- nvim-lspconfig ships no lsp/erlangls.lua any more, so without an explicit
-			-- cmd the config is invalid and logs an error on every buffer.
-			erlangls = {
-				cmd = { "erlang_ls" },
-				filetypes = { "erlang" },
-				root_markers = { "rebar.config", "erlang.mk", ".git" },
-			},
+			-- Erlang Language Platform
+			elp = {},
 			ruby_lsp = { enabled = true },
 			ts_ls = {},
 			eslint = {},
@@ -189,6 +171,8 @@ return {
 				},
 			},
 			emmet_ls = {
+				-- Emmet abbreviations only work as snippets.
+				capabilities = { textDocument = { completion = { completionItem = { snippetSupport = true } } } },
 				filetypes = {
 					"astro",
 					"css",
@@ -204,13 +188,15 @@ return {
 					"heex",
 				},
 			},
+			-- Formats Lua, see config/format.lua.
+			stylua = {},
 			lua_ls = {
 				settings = {
 					Lua = {
 						runtime = { version = "LuaJIT" },
 						workspace = { checkThirdParty = false },
 						completion = {
-							callSnippet = "Replace",
+							callSnippet = "Disable",
 						},
 						hint = {
 							enable = true,
@@ -254,11 +240,9 @@ return {
 		require("mason").setup()
 
 		local ensure_installed = vim.tbl_keys(servers or {})
-		vim.list_extend(ensure_installed, { "stylua" }) -- Add stylua for Lua formatting
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
 		for server_name, server in pairs(servers) do
-			server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
 			vim.lsp.config(server_name, server)
 			vim.lsp.enable({ server_name })
 		end

@@ -73,7 +73,9 @@ return {
 					},
 				},
 				footer = function()
-					local count = #vim.pack.get(nil, { info = false })
+					local count = #vim.tbl_filter(function(plugin)
+						return plugin.active
+					end, vim.pack.get(nil, { info = false }))
 					local ms = math.floor((vim.uv.hrtime() - _G.NVIM_STARTED_AT) / 1e6 + 0.5)
 					return { "⚡ Neovim loaded " .. count .. " plugins in " .. ms .. "ms" }
 				end,

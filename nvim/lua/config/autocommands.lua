@@ -9,12 +9,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
-vim.api.nvim_create_autocmd("VimEnter", {
-	callback = function()
-		vim.cmd("DiffviewClose")
-	end,
-})
-
 vim.api.nvim_create_autocmd("ColorScheme", {
 	pattern = "*",
 	desc = "Prevent colorscheme clearing self-defined DAP marker colors",
@@ -38,7 +32,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 	end,
 })
 
-vim.cmd([[ set statusline=%f%=%{&filetype} ]])
+vim.o.statusline = "%f%=%{v:lua.vim.ui.progress_status()} %{&filetype}"
 
 vim.api.nvim_create_autocmd("BufWritePre", {
 	pattern = "*.go",
@@ -57,7 +51,6 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 				end
 			end
 		end
-		vim.lsp.buf.format({ async = false })
 	end,
 })
 

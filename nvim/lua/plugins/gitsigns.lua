@@ -36,9 +36,9 @@ return {
 				map("n", "<leader>hb", "<cmd>Gitsigns blame_line<CR>", "Blame Line")
 
 				-- Highlight Definitions (remove deprecation warnings)
-				vim.api.nvim_set_hl(0, "GitSignsAdd", { link = "DiffAdd" })
-				vim.api.nvim_set_hl(0, "GitSignsChange", { link = "DiffChange" })
-				vim.api.nvim_set_hl(0, "GitSignsDelete", { link = "DiffDelete" })
+				vim.api.nvim_set_hl(0, "GitSignsAdd", { link = "Added" })
+				vim.api.nvim_set_hl(0, "GitSignsChange", { link = "Changed" })
+				vim.api.nvim_set_hl(0, "GitSignsDelete", { link = "Removed" })
 			end,
 		})
 	end,

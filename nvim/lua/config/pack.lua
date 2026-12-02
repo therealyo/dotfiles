@@ -22,14 +22,6 @@ local plugins_dir = vim.fs.joinpath(vim.fn.stdpath("config"), "lua", "plugins")
 
 -- Build steps, keyed by plugin name. Run on install and on update.
 local builds = {
-	["LuaSnip"] = function(path)
-		-- Needed for regex support in snippets. Not supported in many Windows
-		-- environments, so skip it there.
-		if vim.fn.has("win32") == 1 or vim.fn.executable("make") == 0 then
-			return
-		end
-		vim.system({ "make", "install_jsregexp" }, { cwd = path })
-	end,
 	["telescope-fzf-native.nvim"] = function(path)
 		vim.system({ "make" }, { cwd = path })
 	end,

@@ -1,0 +1,22 @@
+# Tasks for the Neovim config. Run `just` to list them.
+
+# stylua from PATH, else the copy Mason installed
+stylua := `command -v stylua || echo "$HOME/.local/share/nvim/mason/bin/stylua"`
+
+_default:
+    @just --list
+
+# run the tests, or one file: just test tests/test_diff.lua
+test file="":
+    nvim -l tests/run.lua {{ file }}
+
+# format the Lua files
+fmt:
+    {{ stylua }} .
+
+# check formatting without changing files
+lint:
+    {{ stylua }} --check .
+
+# formatting check, then the tests
+check: lint test

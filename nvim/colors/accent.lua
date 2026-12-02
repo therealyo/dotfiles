@@ -112,7 +112,19 @@ plain("Search", { fg = fg_inv, bg = accent.bg })
 plain("Folded", { fg = fg_b1, bg = bg_b1 })
 hi("Visual", { bg = bg_b2 })
 plain("Pmenu", { fg = fg_d1, bg = bg_b1 })
-plain("PmenuSel", { fg = accent.fg, bg = bg_b2 })
+plain("PmenuSel", { fg = fg_b1, bg = bg_b2 })
+-- completion menu and its documentation popup
+hi("Pmenu", { fg = fg })
+hi("PmenuMatch", { fg = accent.fg, bg = bg_b1, bold = true })
+hi("PmenuMatchSel", { fg = accent.fg, bg = bg_b2, bold = true })
+hi("PmenuKind", { fg = fg_d1, bg = bg_b1 })
+hi("PmenuKindSel", { fg = fg_d1, bg = bg_b2 })
+hi("PmenuExtra", { fg = fg_d2, bg = bg_b1 })
+hi("PmenuExtraSel", { fg = fg_d2, bg = bg_b2 })
+hi("PmenuSbar", { bg = bg_b1 })
+hi("PmenuThumb", { bg = fg_d2 })
+hi("NormalFloat", { fg = fg, bg = bg_b1 })
+hi("FloatBorder", { fg = fg_d2, bg = bg_b1 })
 plain("TabLine", { fg = fg_d1, bg = bg_b1 })
 plain("TabLineFill", { fg = fg_d1, bg = bg_b2 })
 link("StatusLineTerm", "StatusLine")
@@ -154,11 +166,33 @@ link("ErrorMsg", "Error")
 link("xmlAttrib", "Normal")
 link("sqlKeyword", "Type")
 
--- diff
-local red, green, purple = accents.red.fg, accents.green.fg, accents.magenta.fg
-hi("DiffAdd", { fg = green, bg = { "NONE", "NONE" } })
-hi("DiffDelete", { fg = red, bg = none, bold = false, cterm = { bold = true } })
-hi("DiffChange", { bg = bg_b1 })
-hi("DiffText", { fg = fg_b1, bg = accents.red.bg })
+-- diff: whole lines get a green or red background, syntax colours stay.
+local added, removed, changed = { "#34462f", 22 }, { "#4d2f35", 52 }, { "#333c4d", 17 }
+
+local function set(group, spec)
+	vim.api.nvim_set_hl(0, group, spec)
+end
+
+local function background(group, colour)
+	set(group, { bg = colour[1], ctermbg = colour[2] })
+end
+
+background("DiffAdd", added)
+background("DiffDelete", removed)
+background("DiffChange", changed)
+background("DiffText", { "#4a5c7e", 24 })
+background("DiffTextAdd", { "#4a6b3c", 28 })
+
+-- Side-by-side review, see config/gitdiff.lua.
+background("GitDiffRemoved", removed)
+background("GitDiffRemovedText", { "#7d3c47", 88 })
+background("GitDiffAdded", added)
+background("GitDiffAddedText", { "#4a6b3c", 28 })
+set("GitDiffFiller", { fg = bg_b2[1], ctermfg = bg_b2[2] })
+
+-- text and signs
+set("Added", { fg = accents.green.fg[1], ctermfg = accents.green.fg[2] })
+set("Removed", { fg = accents.red.fg[1], ctermfg = accents.red.fg[2] })
+set("Changed", { fg = accents.blue.fg[1], ctermfg = accents.blue.fg[2] })
 link("diffAdded", "DiffAdd")
 link("diffRemoved", "DiffDelete")

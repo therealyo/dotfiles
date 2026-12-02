@@ -4,12 +4,6 @@ return {
 	"kristijanhusak/vim-dadbod-ui",
 
 	config = function()
-		require("cmp").setup.filetype({ "sql" }, {
-			sources = {
-				{ name = "vim-dadbod-completion" },
-			},
-		})
-
 		-- Read by vim-dadbod-ui's `plugin/` file, which is sourced after init.lua.
 		vim.g.db_ui_use_nerd_fonts = 1
 
