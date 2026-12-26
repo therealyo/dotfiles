@@ -248,5 +248,18 @@ return {
 			vim.lsp.config(server_name, server)
 			vim.lsp.enable({ server_name })
 		end
+
+		-- GDScript. The server is inside the Godot editor, so Mason does not install it. The bridge uses
+		-- an open editor, or starts a headless one. It lives here, not in the project, so that opening
+		-- a project never runs a script from it.
+		local bridge = vim.api.nvim_get_runtime_file("lua/gdscript_lsp_bridge.py", false)[1]
+		vim.lsp.config("gdscript", {
+			cmd = function(dispatchers, config)
+				return vim.lsp.rpc.start({ "python3", bridge }, dispatchers, { cwd = config.root_dir })
+			end,
+			root_markers = { "project.godot" },
+			workspace_required = true,
+		})
+		vim.lsp.enable("gdscript")
 	end,
 }

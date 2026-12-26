@@ -1,41 +1,17 @@
 -- Native completion. See `:help ins-completion`, `:help lsp-completion` and
 -- `:help cmdline-autocompletion`.
 --
--- The menu opens on demand: CTRL-N (or CTRL-P) in Insert mode, then the same
--- keys to select, CTRL-Y to accept and CTRL-E to close. Once open it follows
--- your typing, until you accept, close it or leave Insert mode.
+-- The menu opens as you type, with nothing selected: CTRL-N and CTRL-P select,
+-- CTRL-Y accepts and CTRL-E closes.
 
 -- Words from this and other buffers. Buffers with a language server use that
 -- instead, see LspAttach below.
+vim.o.autocomplete = true
 vim.o.complete = "o,.^5,w^5,b^5"
-vim.o.completeopt = "menu,menuone,noinsert,popup,fuzzy"
+vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
 vim.o.pumheight = 12
 vim.o.pumwidth = 30
 vim.o.pummaxwidth = 70
-
--- A completion "session": 'autocomplete' is on only between opening the menu and
--- finishing with it.
-local function start(key)
-	if vim.fn.pumvisible() == 0 then
-		vim.bo.autocomplete = true
-	end
-	return key
-end
-
-local function stop()
-	vim.bo.autocomplete = false
-end
-
-for _, key in ipairs({ "<C-n>", "<C-p>" }) do
-	vim.keymap.set("i", key, function()
-		return start(key)
-	end, { expr = true })
-end
-
-vim.keymap.set("i", "<C-e>", function()
-	stop()
-	return "<C-e>"
-end, { expr = true })
 
 -- Accept the selected item, or the first one if none is selected.
 vim.keymap.set("i", "<C-y>", function()
@@ -78,16 +54,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
-vim.api.nvim_create_autocmd("CompleteDone", {
+-- Search prompts take what is typed as it is.
+vim.api.nvim_create_autocmd("FileType", {
 	group = group,
-	callback = function()
-		if vim.v.event.reason == "accept" then
-			stop()
-		end
+	pattern = "TelescopePrompt",
+	callback = function(event)
+		vim.bo[event.buf].autocomplete = false
 	end,
 })
-
-vim.api.nvim_create_autocmd({ "InsertLeave", "BufLeave" }, { group = group, callback = stop })
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = group,

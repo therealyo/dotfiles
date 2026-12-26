@@ -11,19 +11,30 @@ local function open_lua()
 	return child
 end
 
-T["menu does not open while typing"] = function()
+local function wait_closed(child)
+	child:wait("menu to close", function()
+		return not child:menu().visible
+	end)
+end
+
+T["menu opens while typing, without selecting anything"] = function()
 	H.need("lua-language-server")
 	local child = open_lua()
-	child:input("ivim.api.nvim_buf_se")
-	vim.wait(1500)
-	eq(child:menu().visible, false)
+	child:input("ivim.api.nvim_buf_set_li")
+	child:wait_menu("nvim_buf_set_lines")
+	eq(child:lua("return vim.fn.complete_info({ 'selected' }).selected"), -1)
+	eq(child:line(), "vim.api.nvim_buf_set_li")
+	child:input("<CR>")
+	child:wait("a new line", function()
+		return child:request("nvim_buf_line_count", 0) == 4
+	end)
+	eq(child:lines()[2], "vim.api.nvim_buf_set_li")
 end
 
 T["menu stays open while typing and deleting"] = function()
 	H.need("lua-language-server")
 	local child = open_lua()
 	child:input("ivim.api.nvim_b")
-	child:input("<C-n>")
 	child:wait_menu("nvim_buf_set_name")
 	child:input("uf_set_li")
 	child:wait_menu("nvim_buf_set_lines")
@@ -35,32 +46,34 @@ T["accepting a function inserts only its name"] = function()
 	H.need("lua-language-server")
 	local child = open_lua()
 	child:input("ivim.api.nvim_buf_set_li")
-	child:input("<C-n>")
 	child:wait_menu("nvim_buf_set_lines")
 	child:input("<C-y>")
-	child:wait("menu to close", function()
-		return not child:menu().visible
-	end)
+	wait_closed(child)
 	vim.wait(1000)
 	eq(child:line(), "vim.api.nvim_buf_set_lines")
 	eq(child:mode(), "i")
 	eq(child:lua("return vim.snippet.active()"), false)
-	eq(child:lua("return vim.bo.autocomplete"), false)
 end
 
-T["CTRL-E and leaving Insert mode end the session"] = function()
+T["CTRL-E closes the menu until typing resumes"] = function()
 	H.need("lua-language-server")
 	local child = open_lua()
 	child:input("ivim.api.nvim_b")
-	child:input("<C-n>")
 	child:wait_menu("nvim_buf_set_name")
 	child:input("<C-e>")
+	wait_closed(child)
+	vim.wait(1000)
 	eq(child:menu().visible, false)
-	eq(child:lua("return vim.bo.autocomplete"), false)
-	child:input("<C-n>")
+	child:input("uf")
 	child:wait_menu("nvim_buf_set_name")
-	child:input("<Esc><Esc>")
-	eq(child:lua("return vim.bo.autocomplete"), false)
+end
+
+T["buffer words are suggested without a language server"] = function()
+	local child = H.child
+	child:edit("notes.txt", { "elephant", "" })
+	child:cursor(2)
+	child:input("iele")
+	child:wait_menu("elephant")
 end
 
 T["Go functions complete without arguments"] = function()
@@ -71,7 +84,6 @@ T["Go functions complete without arguments"] = function()
 	child:wait_completion("gopls", "Replace", 5, 9)
 	child:cursor(6, 8)
 	child:input("aRepl")
-	child:input("<C-n>")
 	child:wait_menu("Replace")
 	child:input("<C-y>")
 	vim.wait(1500)
@@ -88,7 +100,6 @@ T["TypeScript functions complete without arguments, also after other files"] = f
 	child:wait_completion("ts_ls", "greet", 1, 0)
 	child:cursor(2)
 	child:input("igre")
-	child:input("<C-n>")
 	child:wait_menu("greet")
 	child:input("e")
 	child:wait_menu("greet")
@@ -109,12 +120,26 @@ T["command line suggests as you type"] = function()
 	end)
 end
 
-T["Telescope prompt has no autocompletion"] = function()
-	H.child:input(" sf")
-	H.child:wait("the prompt", function()
-		return H.child:lua("return vim.bo.filetype") == "TelescopePrompt"
-	end)
-	eq(H.child:lua("return vim.api.nvim_eval([[&l:autocomplete]]) == 1"), false)
+local pickers = {
+	["file search"] = " sf",
+	["text search"] = " sg",
+	["buffer search"] = " /",
+}
+
+for name, keys in pairs(pickers) do
+	T["Telescope " .. name .. " has no autocompletion"] = function()
+		local child = H.child
+		-- Words the prompt would be offered if completion were on.
+		child:edit("words.txt", { "elephant elevator element", "" })
+		child:input(keys)
+		child:wait("the prompt", function()
+			return child:lua("return vim.bo.filetype") == "TelescopePrompt"
+		end)
+		child:input("ele")
+		vim.wait(1500)
+		eq(child:menu().visible, false)
+		eq(child:lua("return vim.api.nvim_get_current_line()"):find("ele$") ~= nil, true)
+	end
 end
 
 return T

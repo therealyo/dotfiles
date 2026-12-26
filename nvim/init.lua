@@ -20,6 +20,7 @@ require("config.format")
 require("config.folding")
 require("config.progress")
 require("config.gitdiff")
+require("config.deleted")
 
 -- Colorscheme
 require("config.colorscheme")
