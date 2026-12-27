@@ -159,30 +159,18 @@ has ngrok && eval "$(ngrok completion)"
 
 bindkey -s ^f ". projects\n"
 
-if [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
-  source /usr/share/doc/fzf/examples/key-bindings.zsh
-fi
-if [ -f /usr/share/doc/fzf/examples/completion.zsh ]; then
-  source /usr/share/doc/fzf/examples/completion.zsh
-fi
+source_if_exists "/usr/share/doc/fzf/examples/key-bindings.zsh"
+source_if_exists "/usr/share/doc/fzf/examples/completion.zsh"
 
-fpath=(${ASDF_DATA_DIR:-$HOME/.asdf}/completions $fpath)
+fpath=("${ASDF_DATA_DIR:-$HOME/.asdf}/completions" $fpath)
 autoload -Uz compinit && compinit
 
-# opencode
-export PATH=~/.opencode/bin:$PATH
-# wtp
-eval "$(wtp hook bash)"
-eval "$(wtp shell-init zsh)"
+add_path_front "$HOME/.opencode/bin"
+source_if_exists "$HOME/.unity/env"
 
-# direnv
-eval "$(direnv hook zsh)"
-
-# kubectl autocomplete
-source <(kubectl completion zsh)
-
-source <(gh completion -s zsh)
-# Unity CLI
-if [ -f ~/.unity/env ]; then
-    . "~/.unity/env"
-fi 
+has wtp && eval "$(wtp shell-init zsh)"
+has direnv && eval "$(direnv hook zsh)"
+has kubectl && source <(kubectl completion zsh)
+has gh && source <(gh completion -s zsh)
+# `if` rather than `&&` so the file doesn't end with a non-zero status
+if has rex; then source <(rex completion zsh); fi
