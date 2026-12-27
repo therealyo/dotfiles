@@ -25,4 +25,7 @@ require("config.deleted")
 -- Colorscheme
 require("config.colorscheme")
 
+-- Filetypes
+require("config.filetypes")
+
 vim.lsp.log.set_level("warn")
